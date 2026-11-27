@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Mama — Cinematic Card</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #f8f0e6;
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  /* ================= CINEMATIC CONTAINER ================= */
+  .stage {
+    width: 100vw; height: 100vh;
+    display: flex; justify-content: center; align-items: center;
+    perspective: 1200px;
+    position: relative;
+  }
+
+  /* ================= CARD ================= */
+  .card {
+    width: 340px; height: 480px;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateY(-10deg) rotateX(8deg);
+    transition: transform 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .card.open {
+    transform: rotateY(-5deg) rotateX(6deg);
+  }
+
+  /* ================= PAGES ================= */
+  .page {
+    width: 100%; height: 100%;
+    position: absolute;
+    backface-visibility: hidden;
+    border: 3px solid #d4a373;
+    border-radius: 10px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    background: #fffaf0;
+    overflow: hidden;
+    transform-origin: left center;
+  }
+
+  .page.front {
+    transform: rotateY(0deg);
+    z-index: 2;
+  }
+
+  .page.back {
+    transform: rotateY(180deg);
+    z-index: 1;
+  }
+
+  /* Turn triggers */
+  .turn-left {
+    cursor: pointer; width: 60px; height: 100%;
+    position: absolute; left: 0; top: 0; z-index: 10;
+  }
+  .turn-right {
+    cursor: pointer; width: 60px; height: 100%;
+    position: absolute; right: 0; top: 0; z-index: 10;
+  }
+
+  /* ================= PAGE CONTENTS ================= */
+  .page-content {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 24px; text-align: center;
+    position: relative;
+  }
+
+  .page-img {
+    max-width: 100%; max-height: 70%; border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    border: 2px solid rgba(255,255,255,0.6);
+  }
+
+  .title {
+    font-size: 2.6rem; color: #8b4a1f; margin-bottom: 10px;
+    text-shadow: 1px 1px 0 #ffd54f; letter-spacing: 1px;
+    animation: popIn 1.2s ease forwards;
+    opacity: 0;
+  }
+
+  .subtitle {
+    font-size: 1.05rem; color: #5d4037; line-height: 1.6;
+    max-width: 260px; opacity: 0; animation: fadeInUp 1.4s ease forwards;
+  }
+
+  .cta {
+    margin-top: 18px; padding: 10px 20px; background: #d4a373;
+    color: #fff; border: none; border-radius: 25px;
+    font-weight: bold; cursor: pointer; opacity: 0;
+    animation: fadeInUp 1.4s ease forwards;
+    box-shadow: 0 4px 12px rgba(212,163,115,0.4);
+  }
+  .cta:hover { background: #b8863a; transform: translateY(-2px); }
+
+  /* ================= BACKGROUND MOTION ================= */
+  .bg-particle {
+    position: absolute; border-radius: 50%; background: rgba(255,213,110,0.35);
+    pointer-events: none; z-index: 0; animation: floatUp linear infinite;
+  }
+
+  /* ================= AUDIO CONTROL ================= */
+  .audio-btn {
+    position: absolute; top: 16px; left: 16px; z-index: 100;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 2px solid #d4a373; background: rgba(255,255,255,0.9);
+    color: #8b4a1f; font-size: 1.2rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  }
+
+  /* ================= ANIMATIONS ================= */
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.4); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes fadeInUp {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.8; }
+    100% { transform: translateY(-120px) rotate(360deg); opacity: 0; }
+  }
+
+  /* ================= CAMERA DRIFT ================= */
+  .stage::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 50%, #fce8c4 0%, #f8f0e6 60%);
+    z-index: -1; opacity: 0.6; animation: breathe 8s ease-in-out infinite alternate;
+  }
+  @keyframes breathe {
+    from { transform: scale(1); opacity: 0.6; }
+    to { transform: scale(1.05); opacity: 0.9; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <button class="audio-btn" id="audioBtn">🔊</button>
+
+  <div class="card" id="card">
+    <div class="turn-left" id="turnLeft"></div>
+    <div class="turn-right" id="turnRight"></div>
+
+    <!-- Front cover -->
+    <div class="page front">
+      <div class="page-content">
+        <img src="panel_5_right_folded_card.png" alt="Card cover" class="page-img" id="coverImg">
+        <div class="title" id="coverTitle">Happy Birthday, Mama</div>
+      </div>
+    </div>
+
+    <!-- Back (inside) -->
+    <div class="page back">
+      <div class="page-content">
+        <img src="panel_1_top_left_Made_with_love.png" alt="Inside left" class="page-img">
+        <div class="title" id="insideTitle">Made with love</div>
+        <div class="subtitle" id="insideSubtitle">
+          Every moment of love,<br>
+          every word of encouragement,<br>
+          and every little thing you do.<br><br>
+          You deserve all the happiness, peace,<br>
+          and beautiful moments this world has to offer.<br><br>
+          With all my love.
+        </div>
+        <button class="cta" onclick="location.reload()">Re-open card</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Background floating hearts
+(function(){
+  const colors = ['#ffb6c1','#ffd54f','#d4a373','#ffd1dc','#ffe4e1'];
+  for(let i=0;i<14;i++){
+    const p = document.createElement('div');
+    p.className = 'bg-particle';
+    const sz = Math.random()*28+14;
+    p.style.width = sz+'px'; p.style.height = sz+'px';
+    p.style.left = Math.random()*100+'vw';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDuration = (Math.random()*6+4)+'s';
+    p.style.animationDelay = (Math.random()*8)+'s';
+    document.body.appendChild(p);
+  }
+})();
+
+// Click-to-turn animation
+let opened = false;
+function toggleCard(){
+  const card = document.getElementById('card');
+  const btn = document.getElementById('audioBtn');
+  opened = !opened;
+  card.classList.toggle('open', opened);
+
+  if(opened){
+    btn.style.display = 'none';
+    setTimeout(()=>{
+      document.getElementById('coverTitle').classList.remove('animate');
+      void document.getElementById('coverTitle').offsetWidth;
+    }, 600);
+  }
+}
+document.getElementById('turnLeft').addEventListener('click', toggleCard);
+document.getElementById('turnRight').addEventListener('click', toggleCard);
+
+// Gentle mouse parallax on card
+document.addEventListener('mousemove', e=>{
+  const x = (window.innerWidth/2 - e.clientX)/25;
+  const y = (window.innerHeight/2 - e.clientY)/25;
+  const card = document.getElementById('card');
+  card.style.transform = `rotateY(${opened?-5:-10 + x*0.6}deg) rotateX(${6 + y*0.6}deg)`;
+});
+
+// Audio setup
+const audioBtn = document.getElementById('audioBtn');
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+let started = false;
+
+function playSfx(){
+  if(!started){
+    audioCtx.resume();
+    started = true;
+  }
+  // Soft chime melody
+  const now = audioCtx.currentTime;
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((f,i)=>{
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = f;
+    gain.gain.setValueAtTime(0.12, now + i*0.12);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + i*0.12 + 0.5);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(now + i*0.12);
+    osc.stop(now + i*0.12 + 0.6);
+  });
+}
+
+audioBtn.addEventListener('click', ()=>{
+  playSfx();
+  audioBtn.textContent = '🔇';
+  setTimeout(()=> audioBtn.textContent='🔊', 900);
+});
+
+// Initial page-open animation
+document.getElementById('coverTitle').classList.add('animate');
+</script>
+
+</body>
+</html>
